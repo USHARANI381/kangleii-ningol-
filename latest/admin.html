@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>👨‍💼 Admin Portal</h1>
+
+    <input type="text" id="nameInput" placeholder="Enter participant name">
+    <button id="addBtn">Add</button>
+    <button id="clearBtn">Clear All</button>
+
+    <h2 style="margin-top: 30px;">Participants List</h2>
+    <div id="participantsBox" class="participants-box"></div>
+
+    <!-- Winner Selection Section -->
+    <h2 style="margin-top: 30px;">Select Winners</h2>
+
+<div id="winnerButtonsContainer">
+  <!-- Buttons will be added dynamically by JS -->
+</div>
+
+<!-- Display winners -->
+<div id="winnerDisplayContainer" style="margin-top: 10px;">
+  <!-- Winner names will appear here -->
+</div>
+
+    <select id="winnerSelect">
+      <option value="" disabled selected>Select a participant</option>
+    </select>
+    <button id="confirmWinnerBtn" style="margin-top: 10px;">Confirm Winner</button>
+    <p id="winnerName" style="font-weight: bold; font-size: 1.2em; margin-top: 10px;"></p>
+
+    <button style="margin-top: 20px;" onclick="window.location.href='index.html'">⬅ Back</button>
+  </div>
+
+  <script>
+    let participants = JSON.parse(localStorage.getItem("participants")) || [];
+
+    const input = document.getElementById("nameInput");
+    const addBtn = document.getElementById("addBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const listBox = document.getElementById("participantsBox");
+
+    const winnerSelect = document.getElementById("winnerSelect");
+    const confirmWinnerBtn = document.getElementById("confirmWinnerBtn");
+    const winnerName = document.getElementById("winnerName");
+
+    function displayParticipants() {
+      listBox.innerHTML = "";
+      participants.forEach((name, i) => {
+        const div = document.createElement("div");
+        div.className = "participant-item";
+
+        const editable = document.createElement("input");
+        editable.type = "text";
+        editable.value = name;
+        editable.className = "editable-name";
+        editable.addEventListener("input", () => {
+          participants[i] = editable.value;
+          saveParticipants();
+          updateWinnerDropdown();
+        });
+
+        const del = document.createElement("button");
+        del.textContent = "delete";
+        del.className = "delete-btn";
+        del.onclick = () => {
+          participants.splice(i, 1);
+          saveParticipants();
+          displayParticipants();
+        };
+
+        div.appendChild(editable);
+        div.appendChild(del);
+        listBox.appendChild(div);
+      });
+      updateWinnerDropdown();
+    }
+
+    addBtn.onclick = () => {
+      const name = input.value.trim();
+      if (name) {
+        participants.push(name);
+        saveParticipants();
+        input.value = "";
+        displayParticipants();
+      }
+    };
+
+    clearBtn.onclick = () => {
+      const pass = prompt("Enter admin password to clear all:");
+      if (pass === "1234") {
+        if (confirm("⚠ Are you sure you want to clear all participants?")) {
+          participants = [];
+          saveParticipants();
+          displayParticipants();
+          alert("✅ All participants cleared!");
+        }
+      } else if (pass !== null) {
+        alert("❌ Incorrect password!");
+      }
+    };
+
+    function saveParticipants() {
+      localStorage.setItem("participants", JSON.stringify(participants));
+    }
+
+    function updateWinnerDropdown() {
+      winnerSelect.innerHTML = '<option value="" disabled selected>Select a participant</option>';
+      participants.forEach(name => {
+        const option = document.createElement("option");
+        option.value = name;
+        option.textContent = name;
+        winnerSelect.appendChild(option);
+      });
+    }
+
+    confirmWinnerBtn.onclick = () => {
+      const selected = winnerSelect.value;
+      if (!selected) {
+        alert("Please select a participant!");
+        return;
+      }
+
+      // Save exact participant string
+      const exactWinner = participants.find(p => p === selected);
+      if (!exactWinner) {
+        alert("Selected winner not found in participants!");
+        return;
+      }
+
+      localStorage.setItem("winner", exactWinner);
+      winnerName.textContent = "Winner: " + exactWinner;
+    };
+
+    displayParticipants();
+    
+  </script>
+</body>
+</html>

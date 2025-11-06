@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WELCOME TO KANGLEII NINGOL LOTTERYl</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container player-container">
+    <div class="wheel-section">
+      <h2>Participants List</h2>
+      <div id="participantsBox" class="participants-box"></div>
+
+      <div class="wheel-wrapper">
+        <canvas id="wheel" width="400" height="400"></canvas>
+        <button id="spinBtn">SPIN</button>
+      </div>
+
+      <div class="jumping-name-container">
+        <p>Current: <span id="jumpingName">---</span></p>
+      </div>
+    </div>
+
+    <div class="winner-board-section">
+      <h2>Winner Board</h2>
+      <ul id="winnerBoard"></ul>
+      <pre id="winnerText"></pre>
+    </div>
+  </div>
+
+  <script src="player.js"></script>
+</body>
+</html>
